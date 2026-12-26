@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Year Card</title>
+<meta name="claude:search" content="A web New Year greeting card for 2027 with a night sky, twinkling stars, and fireworks that burst on click or tap. Shows a warm New Year wish in Korean and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Noto+Sans+KR:wght@400;500;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night-1: #0a0f2c;
+    --night-2: #1c2a5a;
+    --card: #fdfbf4;
+    --ink: #262a3d;
+    --gold: #e7b94a;
+    --navy: #2f3f7a;
+    --red: #d9534f;
+    --teal: #3fb8a8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans KR", system-ui, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(ellipse at bottom, var(--night-2), var(--night-1) 75%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 24px;
+  }
+  #sky {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    cursor: pointer;
+  }
+  .card {
+    position: relative;
+    z-index: 1;
+    width: min(440px, 100%);
+    background: var(--card);
+    border-radius: 18px;
+    padding: 30px 26px 26px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 6px var(--card), inset 0 0 0 7px var(--gold);
+    animation: rise .9s ease-out both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+  }
+  .sun {
+    width: 150px;
+    height: auto;
+    display: block;
+    margin: 0 auto 2px;
+  }
+  .sun .glow { transform-origin: center; animation: pulse 3.2s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: .55; }
+    50%      { opacity: 1; }
+  }
+  .year {
+    font-family: "Pacifico", cursive;
+    font-size: 56px;
+    line-height: 1;
+    margin: 4px 0 0;
+    color: var(--navy);
+    letter-spacing: 2px;
+  }
+  h1 {
+    font-family: "Pacifico", cursive;
+    font-size: 30px;
+    line-height: 1.2;
+    margin: 6px 0 0;
+    color: var(--red);
+  }
+  .ko {
+    font-family: "Gaegu", cursive;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--teal);
+    margin: 4px 0 16px;
+  }
+  .rule {
+    height: 2px;
+    width: 120px;
+    margin: 0 auto 16px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  p.msg {
+    font-size: 16px;
+    line-height: 1.75;
+    margin: 0 0 12px;
+  }
+  p.msg.en {
+    font-size: 14px;
+    color: #5b6078;
+    font-style: italic;
+  }
+  .sign {
+    margin-top: 18px;
+    font-size: 15px;
+    color: var(--navy);
+    font-weight: 500;
+  }
+  .sign span { display: block; font-size: 13px; color: #7d8196; font-weight: 400; margin-top: 2px; }
+  .fire {
+    margin-top: 20px;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font: inherit;
+    font-size: 14px;
+    color: #fff;
+    background: var(--navy);
+    cursor: pointer;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .fire:hover { background: #26356a; transform: translateY(-1px); }
+  .fire:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  #popup {
+    position: fixed; inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: rgba(10,15,44,.6);
+    cursor: pointer;
+    animation: fadeOut .6s ease 4.4s forwards;
+  }
+  @keyframes fadeOut {
+    to { opacity: 0; visibility: hidden; }
+  }
+  .herd {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+  }
+  .dancer {
+    width: 84px;
+    height: 84px;
+    animation: dance .5s ease-in-out infinite alternate;
+  }
+  .dancer:nth-child(2) { animation-delay: .12s; }
+  .dancer:nth-child(3) { animation-delay: .24s; }
+  .dancer:nth-child(4) { animation-delay: .36s; }
+  .dancer:nth-child(5) { animation-delay: .48s; }
+  @keyframes dance {
+    from { transform: translateY(0) rotate(-10deg); }
+    to   { transform: translateY(-16px) rotate(10deg); }
+  }
+  .dancer .leg { transform-origin: center top; animation: kick .5s ease-in-out infinite alternate; }
+  .dancer .leg.b { animation-delay: .25s; }
+  @keyframes kick {
+    from { transform: rotate(-14deg); }
+    to   { transform: rotate(14deg); }
+  }
+  #popup p {
+    margin: 0;
+    font-family: "Gaegu", cursive;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="Night sky. Click or tap to launch fireworks."></canvas>
+
+<div id="popup" role="dialog" aria-label="Dancing sheep greeting">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="sheepSym" viewBox="0 0 80 80">
+      <g fill="#fffdf6" stroke="#d9c28a" stroke-width="1">
+        <circle cx="26" cy="34" r="12"/><circle cx="40" cy="28" r="13"/><circle cx="54" cy="34" r="11"/>
+        <circle cx="32" cy="42" r="11"/><circle cx="46" cy="44" r="10"/>
+      </g>
+      <ellipse cx="62" cy="40" rx="9" ry="8" fill="#3d3d4f"/>
+      <ellipse cx="57" cy="34" rx="4" ry="2.5" fill="#3d3d4f" transform="rotate(-25 57 34)"/>
+      <circle cx="65" cy="38" r="1.4" fill="#ffffff"/>
+      <circle cx="65.4" cy="38" r=".6" fill="#262a3d"/>
+      <rect class="leg a" x="28" y="54" width="5" height="16" rx="2.5" fill="#3d3d4f"/>
+      <rect class="leg b" x="38" y="54" width="5" height="16" rx="2.5" fill="#3d3d4f"/>
+      <rect class="leg b" x="46" y="54" width="5" height="16" rx="2.5" fill="#3d3d4f"/>
+      <rect class="leg a" x="54" y="54" width="5" height="16" rx="2.5" fill="#3d3d4f"/>
+    </symbol>
+  </svg>
+  <div class="herd">
+    <svg class="dancer" viewBox="0 0 80 80" aria-hidden="true"><use href="#sheepSym"/></svg>
+    <svg class="dancer" viewBox="0 0 80 80" aria-hidden="true"><use href="#sheepSym"/></svg>
+    <svg class="dancer" viewBox="0 0 80 80" aria-hidden="true"><use href="#sheepSym"/></svg>
+    <svg class="dancer" viewBox="0 0 80 80" aria-hidden="true"><use href="#sheepSym"/></svg>
+  </div>
+  <p>양들이 새해 인사를 전해요! 🐑</p>
+</div>
+
+<main class="card" role="article" aria-label="New Year greeting card">
+  <svg class="sun" viewBox="0 0 160 110" role="img" aria-label="Sunrise over the horizon">
+    <defs>
+      <radialGradient id="sunGrad" cx="50%" cy="60%" r="60%">
+        <stop offset="0" stop-color="#fff3b0"/>
+        <stop offset="1" stop-color="#e7b94a"/>
+      </radialGradient>
+    </defs>
+    <circle class="glow" cx="80" cy="84" r="46" fill="#e7b94a" opacity=".25"/>
+    <path d="M30 84 A50 50 0 0 1 130 84 Z" fill="url(#sunGrad)"/>
+    <g class="sheep">
+      <g fill="#fffdf6" stroke="#d9c28a" stroke-width="1">
+        <circle cx="66" cy="54" r="7"/><circle cx="80" cy="50" r="8"/><circle cx="94" cy="54" r="7"/>
+        <circle cx="58" cy="64" r="6"/><circle cx="102" cy="64" r="6"/>
+      </g>
+      <ellipse cx="80" cy="68" rx="15" ry="16" fill="#3d3d4f"/>
+      <ellipse cx="63" cy="66" rx="6" ry="4" fill="#3d3d4f" transform="rotate(-20 63 66)"/>
+      <ellipse cx="97" cy="66" rx="6" ry="4" fill="#3d3d4f" transform="rotate(20 97 66)"/>
+      <circle cx="74" cy="64" r="2.6" fill="#ffffff"/>
+      <circle cx="86" cy="64" r="2.6" fill="#ffffff"/>
+      <circle cx="74.5" cy="64.5" r="1.2" fill="#262a3d"/>
+      <circle cx="86.5" cy="64.5" r="1.2" fill="#262a3d"/>
+      <ellipse cx="80" cy="78" rx="7" ry="5" fill="#8a8aa0"/>
+      <path d="M77 80 Q80 83 83 80" stroke="#262a3d" stroke-width="1" fill="none" stroke-linecap="round"/>
+    </g>
+    <g stroke="#e7b94a" stroke-width="3" stroke-linecap="round">
+      <line x1="80" y1="22" x2="80" y2="10"/>
+      <line x1="40" y1="40" x2="32" y2="32"/>
+      <line x1="120" y1="40" x2="128" y2="32"/>
+      <line x1="22" y1="70" x2="12" y2="66"/>
+      <line x1="138" y1="70" x2="148" y2="66"/>
+    </g>
+    <rect x="8" y="84" width="144" height="4" rx="2" fill="#2f3f7a"/>
+    <rect x="20" y="92" width="120" height="3" rx="1.5" fill="#2f3f7a" opacity=".6"/>
+    <rect x="34" y="99" width="92" height="3" rx="1.5" fill="#2f3f7a" opacity=".35"/>
+  </svg>
+
+  <p class="year">2027</p>
+  <h1>Happy New Year</h1>
+  <p class="ko">새해 복 많이 받으세요!</p>
+  <div class="rule"></div>
+
+  <p class="msg">새로운 한 해에는 바라던 일들이 하나씩 이루어지고,<br>
+  건강과 행복이 언제나 곁에 머물기를 바랄게요.</p>
+  <p class="msg en">May the new year bring you good health, happiness,<br>
+  and every dream you've been working toward.</p>
+
+  <div class="sign">
+    Warmest wishes
+    <span>from your friend 복이가</span>
+  </div>
+
+  <button class="fire" id="fire" type="button">🎆 폭죽 터뜨리기</button>
+</main>
+
+<script>
+  (function () {
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    const btn = document.getElementById('fire');
+    const colors = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#f78c6b', '#ffffff'];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w, h, stars = [], bursts = [], rafId = null;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(140, (w * h) / 7000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h * 0.75,
+        r: Math.random() * 1.4 + 0.3,
+        phase: Math.random() * Math.PI * 2
+      }));
+      drawStars(0);
+    }
+
+    function drawStars(t) {
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        const a = 0.35 + 0.35 * Math.sin(t * 0.002 + s.phase);
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255,255,255,' + a + ')';
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function launch(x, y) {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const particles = [];
+      const count = 70 + Math.floor(Math.random() * 30);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.1;
+        const speed = 1.5 + Math.random() * 4;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 70 + Math.random() * 30,
+          color: Math.random() < 0.2 ? colors[Math.floor(Math.random() * colors.length)] : color
+        });
+      }
+      bursts.push(particles);
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    let t = 0;
+    function tick() {
+      t += 16;
+      drawStars(t);
+      bursts = bursts.filter(group => group.length);
+      for (const group of bursts) {
+        for (const p of group) {
+          p.vx *= 0.98;
+          p.vy *= 0.98;
+          p.vy += 0.04;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 1;
+          ctx.beginPath();
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(p.life / 100, 0);
+          ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let i = group.length - 1; i >= 0; i--) {
+          if (group[i].life <= 0) group.splice(i, 1);
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (bursts.length) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function randomBurst() {
+      launch(Math.random() * w * 0.8 + w * 0.1, Math.random() * h * 0.45 + h * 0.08);
+    }
+
+    canvas.addEventListener('click', e => launch(e.clientX, e.clientY));
+    canvas.addEventListener('touchstart', e => {
+      const touch = e.touches[0];
+      if (touch) launch(touch.clientX, touch.clientY);
+    }, { passive: true });
+
+    btn.addEventListener('click', () => {
+      if (reduce) return;
+      for (let i = 0; i < 5; i++) setTimeout(randomBurst, i * 260);
+    });
+
+    // Dancing sheep popup: shows on open, disappears after 5 seconds (click to close early)
+    const popup = document.getElementById('popup');
+    if (popup) {
+      const removePopup = () => popup.remove();
+      popup.addEventListener('click', removePopup);
+      setTimeout(removePopup, 5000);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    if (!reduce) {
+      setTimeout(randomBurst, 400);
+      setTimeout(randomBurst, 1100);
+    }
+  })();
+</script>
+</body>
+</html>
