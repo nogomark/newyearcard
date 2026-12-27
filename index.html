@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Year Card</title>
+<meta property="og:title" content="새해 복 많이 받으세요">
+<meta property="og:description" content="2027년 새해 인사를 전하는 카드예요. 폭죽과 춤추는 양들을 함께 만나 보세요.">
+<meta property="og:type" content="website">
 <meta name="claude:search" content="A web New Year greeting card for 2027 with a night sky, twinkling stars, and fireworks that burst on click or tap. Shows a warm New Year wish in Korean and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -253,7 +256,7 @@
 
   <div class="sign">
     Warmest wishes
-    <span>from your friend 복이가</span>
+    <span>from your friend</span>
   </div>
 
   <button class="fire" id="fire" type="button">🎆 폭죽 터뜨리기</button>
@@ -294,6 +297,53 @@
       }
     }
 
+    // Firework sound: a rising whistle, then a noise-based boom that fades out.
+    // Created with Web Audio, so no sound file is needed.
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function boom() {
+      ensureAudio();
+      const t0 = audioCtx.currentTime + 0.02;
+
+      const whistle = audioCtx.createOscillator();
+      const wGain = audioCtx.createGain();
+      whistle.type = 'sine';
+      whistle.frequency.setValueAtTime(300, t0);
+      whistle.frequency.exponentialRampToValueAtTime(1000, t0 + 0.35);
+      wGain.gain.setValueAtTime(0.04, t0);
+      wGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.4);
+      whistle.connect(wGain).connect(audioCtx.destination);
+      whistle.start(t0);
+      whistle.stop(t0 + 0.45);
+
+      const len = Math.floor(audioCtx.sampleRate * 1.6);
+      const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const boomAt = t0 + 0.35;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1600, boomAt);
+      filter.frequency.exponentialRampToValueAtTime(150, boomAt + 1.2);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, boomAt);
+      gain.gain.exponentialRampToValueAtTime(0.5, boomAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, boomAt + 1.5);
+
+      noise.connect(filter).connect(gain).connect(audioCtx.destination);
+      noise.start(boomAt);
+      noise.stop(boomAt + 1.6);
+    }
+
     function launch(x, y) {
       const color = colors[Math.floor(Math.random() * colors.length)];
       const particles = [];
@@ -311,6 +361,11 @@
       }
       bursts.push(particles);
       if (!rafId) rafId = requestAnimationFrame(tick);
+      try {
+        boom();
+      } catch (err) {
+        // The sound is optional; the animation above must still run.
+      }
     }
 
     let t = 0;
